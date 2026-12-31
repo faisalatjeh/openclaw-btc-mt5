@@ -1,8 +1,8 @@
 # OpenClaw BTC MT5
 
-**v1.2.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v1.3.0 · BTCUSD Exness · Simulasi dan EA demo atau real**
 
-Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
+Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester, demo atau real sesuai berkas yang dipilih. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
 ## Windows dan Exness MT5 · 0,06 lot
 
@@ -15,7 +15,7 @@ python lotcheck.py --expect real --symbol BTCUSD
 
 Perintah membaca spesifikasi volume dan memperkirakan margin BUY serta SELL dalam mata uang akun. Akun yang tidak cocok menghentikan proses. Tidak ada pergantian akun atau pengiriman order. Margin bukan estimasi kerugian di SL. Hasil VOLUME_MARGIN_CHECK_ONLY tidak menjamin order akan diterima.
 
-EA BtcAdaptiveDemo memakai UseFixed006=true sebagai default. Volume tepat 0,06 lot atau lewati entry bila volume, margin atau anggaran risiko tidak memenuhi syarat. UseFixed006=false mengembalikan perhitungan lot dari anggaran risiko. AllowDemo tetap false saat awal. EA tetap khusus demo dan Strategy Tester, terpisah dari dewan OpenClaw. Akun real hanya didukung untuk pemeriksaan baca-saja. Simulasi Python tetap memakai satuan R.
+EA BtcAdaptiveDemo memakai UseFixed006=true sebagai default. Volume tepat 0,06 lot atau lewati entry bila volume, margin atau anggaran risiko tidak memenuhi syarat. UseFixed006=false mengembalikan perhitungan lot dari anggaran risiko. AllowDemo tetap false saat awal. EA tetap khusus demo dan Strategy Tester, terpisah dari dewan OpenClaw. Untuk eksekusi real ada EA terpisah di bagian akhir panduan. Pemeriksaan Python tetap hanya membaca akun. Simulasi Python tetap memakai satuan R.
 
 ## Mulai dari GitHub
 
@@ -323,13 +323,15 @@ Harga penutupan harus melewati high atau low kanal sebelumnya. Efisiensi menguku
 - R dihitung terhadap jarak harga entry ke stop. Drawdown hanya dihitung dari transaksi tertutup. Replay tidak menerapkan batas harian watch atau EA. Belum menghitung swap, margin, requote, pengisian parsial dan perubahan spread dalam candle. Gunakan data tick broker untuk pengujian lanjutan.
 - Uji pada beberapa periode berbeda dengan biaya yang sesuai. Simpan periode baru yang belum dipakai untuk penyetelan. Tidak ada jaminan hasil.
 
-## EA opsional untuk Strategy Tester atau demo
+## EA untuk VPS Windows
 
-`BtcAdaptiveDemo.mq5` perlu dikompilasi sendiri di MetaEditor. Buka MT5 → File → Open Data Folder → MQL5 → Experts. Salin berkas, buka di MetaEditor lalu tekan F7. Hentikan jika kompilasi bermasalah. Buka Strategy Tester pada BTCUSD, pilih M5, Every tick based on real ticks, lalu pisahkan periode Forward. Bandingkan trade log dengan simulasi pada tanggal dan spread yang sama.
+**BtcAdaptiveReal.mq5 dapat membuka posisi uang sungguhan.** EA mandiri ini menjalankan aturan breakout M5 pada tick MT5. EA tidak menerima keputusan tujuh agen, audit Python atau hasil dashboard. Menjalankan OpenClaw dan MT5 di VPS yang sama tidak menghubungkan keduanya secara otomatis. Jangan aktifkan EA ini bila syarat Anda adalah persetujuan tujuh agen sebelum setiap order.
 
-Di luar tester, EA menolak akun riil. Hanya akun Exness demo hedging dengan AllowDemo=true dan izin Algo Trading yang dapat mengirim order demo. Default AllowDemo=false. Jalankan maksimal satu instance di akun demo khusus, hindari transaksi lain pada simbol yang sama. EA memakai magic number, SL/TP saat pengajuan, exit berdasarkan waktu, batas 6 deal masuk per hari server, dan menghentikan entry saat P/L bersih terealisasi hari itu mencapai rugi 2 × anggaran risiko saat ini. Anggaran default 0,10% ekuitas per transaksi dengan batas parameter 0,25%. Gap dan biaya dapat membuat rugi lebih besar. Jika lot minimum melebihi anggaran, entry dilewatkan. Periksa tab Experts, Journal dan posisi termasuk SL/TP aktual. Penghentian EA tidak menutup posisi otomatis. Batas waktu posisi memerlukan terminal aktif dan komentar posisi yang tetap utuh.
+1. Di MT5 pilih File → Open Data Folder → MQL5 → Experts. Salin BtcAdaptiveCore.mqh bersama BtcAdaptiveDemo.mq5 dan BtcAdaptiveReal.mq5 ke folder yang sama. Kompilasi masing-masing .mq5 dengan F7 di MetaEditor. Hentikan jika kompilasi gagal. Uji BTCUSD M5 di Strategy Tester dengan Every tick based on real ticks sebelum mempertimbangkan penggunaan uang sungguhan.
+2. Pilih satu EA pada satu chart BTCUSD Exness di terminal yang sesuai. Hanya akun hedging. Untuk demo, BtcAdaptiveDemo memakai AllowDemo=false saat awal. Untuk real, BtcAdaptiveReal memakai AllowReal=false, ExpectedLogin=0 dan ExpectedServer kosong. Tidak ada pergantian otomatis antar akun. Masukkan nomor akun dan nama server persis hanya di input lokal MT5. Jangan simpan identitas akun di GitHub.
+3. Izin terminal dan EA harus tersedia agar transaksi berjalan. AllowDemo=true hanya berlaku pada demo. AllowReal=true dengan identitas yang cocok mengizinkan order uang sungguhan. Hindari mengaktifkan Algo Trading global tanpa memeriksa EA lain. Jangan menjalankan lebih dari satu instance untuk akun dan simbol yang sama. Periksa Experts, Journal, posisi, hasil fill serta SL dan TP aktual. Mematikan EA tidak menutup posisi terbuka. Exit waktu membutuhkan terminal aktif dan komentar posisi tetap utuh.
 
-EA menjalankan aturan secara mandiri. OpenClaw tidak mengendalikan order demo. Tidak ada jalur eksekusi akun riil di versi ini. Uji Python tidak mengompilasi atau menjalankan EA.
+Kedua EA tidak menerapkan batas kerugian harian. Kerugian dapat terakumulasi. Batas enam deal masuk per hari server per simbol dan magic tetap berlaku. Satu posisi atau order aktif pada simbol memblokir entry baru. Real memakai 0,06 lot tetap. Demo memakai 0,06 secara default. Order dilewatkan bila estimasi risiko harga ke SL melampaui RiskPercent (default 0,10% ekuitas, parameter maksimal 0,25%), margin melampaui 20% margin bebas, atau volume tidak valid. Biaya, gap dan slippage dapat memperbesar rugi. Penghentian harian simulasi Python tetap terpisah. Tes Python tidak mengompilasi atau menjalankan MQL5.
 
 ## Referensi
 
