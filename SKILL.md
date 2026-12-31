@@ -122,3 +122,15 @@ training dan holdout, jumlah kasus, fill, EXPIRED, CANCEL, RR_BLOCK, net_r,
 mean_r_per_case dan excluded_pairs. Jika alternatives tersedia, jelaskan zona,
 invalid_bid, until UTC eksklusif, SL, TP dan net_rr sebagai skenario hipotetis.
 Review ini terpisah dari chief. Jangan menempatkan order atau mengaktifkan EA.
+
+## Perbandingan manajemen posisi v0.6.0
+
+Untuk membandingkan cara keluar posisi, gunakan --management tanpa opsi analisis
+lain. Uji sintetis: `python "{baseDir}/btc.py" --sample --management`. Gunakan
+--csv atau --mt5 hanya sesuai sumber permintaan. Sebutkan bahwa ini replay entry
+pasar adaptif M5 dan tidak menggunakan keputusan chief atau modul --entry.
+Laporkan sumber, biaya, jumlah kasus berpasangan dan eksklusi tiap periode.
+Bandingkan ketujuh metode dengan net_r, delta_fixed_r, closed_drawdown_r, partials
+dan alasan keluar. Bedakan training_leader dari metode terbaik di holdout.
+Jelaskan flags. Jangan memilih ulang berdasarkan holdout. Semua hasil hanya
+untuk penelitian. Jangan mengubah posisi, EA atau parameter akun.

@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.5.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.6.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,32 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Manajemen posisi
+
+Contoh permintaan **“Gunakan openclaw-btc-mt5 untuk membandingkan tujuh cara keluar posisi pada data sintetis. Jelaskan hasil periode uji dibanding SL dan TP tetap.”**
+
+```powershell
+python btc.py --sample --management
+python btc.py --csv data.csv --management --slip 1 --fee 0
+python btc.py --mt5 BTCUSD --bars 30000 --management --slip 1 --fee 0
+```
+
+Gunakan minimal 600 candle M5 tertutup. Sesuaikan biaya dengan akun. Modul ini mengisolasi dampak cara keluar dengan memakai sinyal adaptif M5 dan entry pasar identik untuk tujuh metode. Ia tidak menjalankan --entry, chief, --watch atau EA. 1R adalah jarak harga entry simulasi ke stop awal.
+
+| Metode | Aturan simulasi |
+|---|---|
+| fixed | SL, TP dan batas waktu asli |
+| breakeven | Saat penutupan mencapai 0,8R, geser SL ke harga masuk ditambah kompensasi biaya sesuai arah |
+| lock | Mulai 1,2R, kunci 0,4R di luar kompensasi biaya |
+| trailing | Mulai 1R, ikuti penutupan dengan jarak terbesar antara 0,5R dan rata-rata rentang 14 candle. Stop hanya diperketat |
+| partial | Ketika penutupan mencapai 1R, keluar 50% sekali pada pembukaan berikutnya |
+| early | Keluar pada pembukaan berikutnya jika bid ditutup kembali melewati batas breakout atau berbalik menembus ekstrem tiga bar sebelumnya |
+| combined | Gabungkan kelima penyesuaian. Keluar penuh lebih diprioritaskan daripada parsial |
+
+Keputusan setelah candle tutup berlaku mulai bar berikutnya. SL dan TP yang sudah aktif diproses dulu saat gap. Stop bisa terisi lebih buruk dari target. Pada bar ambigu SL diutamakan. Spread memakai bar sebelumnya. Slippage masuk sudah termasuk harga entry. Slippage keluar dan komisi pulang-pergi dihitung sesuai bagian volume. Belum ada pembulatan lot, minimum komisi, swap atau biaya tetap per tiket.
+
+Tunggu semua metode selesai sebelum mencari sinyal baru. Pasangan tanpa jalur lengkap karena gap, spread hilang atau batas periode dicatat pada excluded. Eksklusi tersebut dapat memengaruhi hasil. Hitung drawdown hanya pada transaksi tertutup. Setelah pemanasan, pemimpin dipilih menurut total R pada sekitar 70% data awal. Pada bagian akhir periksa keunggulan terhadap fixed tanpa memilih ulang. WAIT jika sampel di bawah 20/10 kasus training/holdout, hasil training tidak positif, keuntungan uji tidak positif atau tidak mengungguli fixed, drawdown memburuk, atau data bermasalah. PAPER_REVIEW_ONLY hanya untuk penelitian. Tidak ada izin order.
 
 ## Perbandingan entry BTCUSD
 
