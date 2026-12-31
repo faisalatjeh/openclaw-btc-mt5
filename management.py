@@ -69,7 +69,7 @@ def simulate(bars, i, end, original, boundary, mode, slip, fee):
     return None
 
 
-def paired(bars,start,end,slip,fee):
+def paired(bars,start,end,slip,fee,log=None):
     cases=[]
     skipped=0
     i=start
@@ -89,6 +89,11 @@ def paired(bars,start,end,slip,fee):
             skipped+=1
             i+=1
             continue
+        if log is not None:
+            exits = {m:dict(v, exit_bar=bars[v["last"]].time) for m,v in row.items()}
+            log.append(dict(opened=b.time, profile=s["profile"], side=s["side"],
+                            price=p["price"], sl=p["sl"], tp=p["tp"],
+                            spread=bars[i].spread, exits=exits))
         cases.append(row)
         i=max(x["last"] for x in row.values())
     metrics={}

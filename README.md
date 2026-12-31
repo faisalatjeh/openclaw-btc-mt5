@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.6.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.7.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,23 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Jurnal dan evaluasi strategi
+
+Jalankan dari folder proyek. Pilih satu sumber dengan sedikitnya 600 candle M5 tertutup. Sesuaikan biaya contoh dengan data broker.
+
+```powershell
+python btc.py --sample --memory
+python btc.py --csv data.csv --memory --fee 0 --slip 1
+python btc.py --mt5 BTCUSD --bars 30000 --memory
+```
+
+Hasil disimpan di `~/.openclaw-btc-mt5/research.sqlite` pada komputer yang menjalankan Python. `python memory.py` membaca 10 laporan terbaru. Gunakan `python memory.py --run ID` dengan ID lengkap untuk melihat laporan dan lima kasus terakhir, termasuk entry, SL, TP dan hasil setiap metode exit. Input candle, label sumber, biaya, slippage dan versi yang sama memakai laporan lama (`cached`). Periode yang tumpang tindih tidak memberi bukti independen.
+
+- Diagnosis memakai seluruh kasus selesai dengan exit tetap. Tiga kerugian atau lebih dengan profil, arah dan alasan keluar yang sama ditampilkan bersama jumlah kasus profil dan arah tersebut. Pola ini tidak menjelaskan penyebab. `DECLINE` berarti rata-rata 10 kasus terakhir negatif dan turun setidaknya 0,25R dari 10 kasus sebelumnya.
+- Setelah pemanasan, sekitar 70% candle pertama dipakai untuk memilih satu alternatif dengan peningkatan R bersih terbesar. Syaratnya minimal 20 kasus per profil dan arah, hasil tetap negatif dan alternatif positif. Kasus yang belum selesai pada batas periode dikeluarkan.
+- Sisa periode menguji usulan yang sudah dipilih. `REVIEW_ONLY` membutuhkan minimal 10 kasus sejenis, hasil bersih positif melampaui metode tetap, dan drawdown transaksi tertutup tidak lebih besar. Status lain menunjukkan tidak ada usulan, data kurang, atau usulan gagal.
+- Periksa tanda `synthetic` (data buatan) dan `history_quality` (spread nol atau jeda candle). Pengujian berulang pada periode yang sama dapat membiaskan keputusan. Setiap simulasi berdiri sendiri. Modul ini tidak melatih model lintas simulasi, mengubah strategi atau mengirim order.
 
 ## Manajemen posisi
 

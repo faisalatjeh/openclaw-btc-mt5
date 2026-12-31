@@ -134,3 +134,8 @@ Bandingkan ketujuh metode dengan net_r, delta_fixed_r, closed_drawdown_r, partia
 dan alasan keluar. Bedakan training_leader dari metode terbaik di holdout.
 Jelaskan flags. Jangan memilih ulang berdasarkan holdout. Semua hasil hanya
 untuk penelitian. Jangan mengubah posisi, EA atau parameter akun.
+
+## Jurnal simulasi v0.7.0
+
+Jika diminta mencatat simulasi, jalankan `python "{baseDir}/btc.py" --sample --memory` untuk contoh atau ganti --sample dengan sumber CSV atau MT5 yang diminta beserta biaya. Jelaskan penyimpanan lokal di ~/.openclaw-btc-mt5/research.sqlite. Untuk membaca riwayat gunakan `python "{baseDir}/memory.py"` atau tambahkan --run dengan ID 64 karakter heksadesimal dari laporan.
+Laporkan sumber, flags, cached, jumlah kasus tiap periode, diagnosis, usulan dan hasil retest termasuk drawdown. Bedakan pola kerugian dari penyebab. REVIEW_ONLY hanya untuk peninjauan. Jangan mengubah EA, parameter aktif atau mengirim order berdasarkan jurnal.
