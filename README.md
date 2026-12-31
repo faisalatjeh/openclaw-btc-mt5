@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.3.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.4.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,28 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Tinjauan keputusan bersama
+
+Contoh permintaan di OpenClaw setelah instalasi **“Gunakan openclaw-btc-mt5 untuk tinjauan multi-agent pada sampel offline. Laporkan keberatan setiap penilai dan keputusan akhir.”**
+
+Agen utama (chief) mengoordinasikan lima penilai independen bila host mengizinkan delegasi. Technical menilai struktur, bull dan bear menguji argumen berlawanan, quant memeriksa hasil historis, risk memeriksa data dan biaya. Semua menilai kandidat yang sama. Peran ini tidak memerlukan lima penyedia model berbeda. Python sendiri hanya menghitung bukti dan menerapkan aturan keputusan. Untuk melihat paket bukti tanpa menjalankan agen gunakan
+
+```powershell
+python btc.py --sample --decision
+python btc.py --csv data.csv --decision --slip 1 --fee 0
+python btc.py --mt5 BTCUSD --bars 10000 --decision
+```
+
+Paket memerlukan 1.790 candle M5 untuk perhitungan quant tiga periode. Quant menguji profil adaptive tetap, bukan pemilih rolling, dan menyisihkan candle terakhir. Statistik tidak menguji filter multi-agent. Ambang sampel 30 transaksi, net R positif dan minimal dua dari tiga periode positif harus terpenuhi pada biaya normal dan ganda. Pemeriksaan risiko membandingkan spread ditambah biaya dengan jarak stop simulasi. Risiko akun dan margin belum diperiksa.
+
+**Format ulasan.** Untuk memeriksa laporan yang sudah dikumpulkan, jalankan kembali perintah yang sama dengan tambahan `--reviews reviews.json`. Gunakan array JSON UTF-8 hingga 32 KiB, satu objek per peran technical, bull, bear, quant dan risk. Contoh satu entri ilustratif
+
+```json
+[{"snapshot":"GANTI_DENGAN_decision.packet.snapshot","role":"technical","verdict":"UNCERTAIN","evidence":"H1 belum searah M5","critique":"Breakout mungkin belum berlanjut"}]
+```
+
+Setiap penilai mengisi evidence dan critique masing-masing 1–500 karakter. Snapshot mengikat ringkasan data dan parameter biaya, tanpa mengautentikasi penilai. Gunakan CSV tetap untuk diskusi panjang. Identitas ganda, format salah atau snapshot berbeda menghasilkan STOP. Peran kurang, VETO, UNCERTAIN, data sintetis, kondisi pasar tak selaras atau kegagalan pemeriksaan menghasilkan WAIT. Keputusan paling tinggi adalah PAPER_REVIEW_ONLY. Tidak ada order atau perubahan EA. SUPPLIED_REVIEWS hanya menandakan JSON diberikan. RULES_ONLY berarti belum ada laporan. Untuk memperbarui instalasi lama, cadangkan perubahan lokal dan gunakan perintah instalasi dengan --force hanya bila siap mengganti salinan skill.
 
 ## Analisis kondisi BTCUSD
 
