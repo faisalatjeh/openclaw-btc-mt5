@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.1.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.2.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -13,10 +13,10 @@ openclaw skills install ./openclaw-btc-mt5
 openclaw skills info openclaw-btc-mt5
 ```
 
-Jika sudah berada di dalam folder yang berisi SKILL.md, gunakan `openclaw skills install .`. Untuk GitHub, ganti OWNER dengan nama pemilik dan gunakan cabang yang sesuai.
+Jika sudah berada di dalam folder yang berisi SKILL.md, gunakan `openclaw skills install .`. Untuk GitHub, gunakan akun yang memiliki akses baca ke repositori privat ini.
 
 ```powershell
-openclaw skills install git:OWNER/openclaw-btc-mt5@main
+openclaw skills install git:faisalatjeh/openclaw-btc-mt5@main
 ```
 
 Jika repo privat tidak dapat diambil langsung oleh CLI, gunakan Git yang sudah terautentikasi di komputer OpenClaw. Clone dahulu lalu gunakan perintah instalasi lokal di atas. Jangan taruh token di URL. Instal di host agent, di luar direktori tujuan skills. Baca peringatan keamanan CLI. Pada CLI lama, salin direktori berisi SKILL.md ke folder skills workspace agent dengan nama openclaw-btc-mt5 dan mulai sesi baru.
@@ -29,6 +29,23 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Validasi bergulir (walk-forward)
+
+Di OpenClaw, minta **“Jalankan walk-forward BTCUSD 3 periode dengan data sintetis. Bandingkan biaya normal dan dua kali lipat.”** Alternatif dari terminal
+
+```powershell
+python btc.py --sample --walk-forward 3
+python btc.py --csv data.csv --walk-forward 5 --slip 1 --fee 0
+python btc.py --mt5 BTCUSD --bars 30000 --walk-forward 5 --slip 1 --fee 0
+```
+
+Sesuaikan biaya dan simbol. Pilih 2–10 periode uji dengan sedikitnya 289 + 300 × (jumlah periode + 2) candle. Setelah pemanasan, program memakai dua blok terdahulu untuk memilih satu profil berdasarkan kriteria training di bawah. Blok berikutnya hanya untuk menguji. Geser satu blok lalu ulangi. Bagian uji tidak tumpang tindih. Tiap blok uji dimulai tanpa posisi dan menutup posisi tersisa di akhir blok.
+
+- **rolling** menjumlahkan hasil profil pilihan per periode. WAIT menghasilkan nol. Bandingkan dengan masing-masing profil tetap, termasuk adaptive yang memilih horizon per sinyal.
+- **stress** mengulang blok uji dengan profil pilihan yang sama. Spread, slippage dan komisi dikali dua. Filter bisa mengubah jumlah transaksi. Biaya nol tetap nol. Khusus walk-forward, spread candle sebelumnya digunakan sebagai perkiraan spread sepanjang bar berikutnya, termasuk pada filter sinyal. Ini pendekatan kasar, bukan rekonstruksi tick.
+- **worst_window_dd_r** adalah drawdown transaksi tertutup terbesar di satu blok, bukan drawdown seluruh periode. **REVIEW** menandai gap, spread hilang, kurang dari 30 transaksi rolling, net R tidak positif atau paling banyak separuh periode positif pada salah satu skenario. **RESEARCH_ONLY** berarti tidak ada peringatan tersebut. Ambang ini heuristik. Kedua status tidak mengizinkan trading.
+- Jangan gunakan periode uji yang sama untuk menyetel parameter dan mengklaim validasi independen. Fitur ini hanya memengaruhi riset offline, tanpa perubahan pada EA.
 
 ## Data MT5 di Windows
 

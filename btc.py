@@ -173,7 +173,9 @@ def main():
     source.add_argument("--sample",action="store_true")
     source.add_argument("--csv",type=Path)
     source.add_argument("--mt5",metavar="EXACT_SYMBOL")
-    p.add_argument("--research",action="store_true")
+    analysis = p.add_mutually_exclusive_group()
+    analysis.add_argument("--research",action="store_true")
+    analysis.add_argument("--walk-forward", type=int, metavar="FOLDS")
     p.add_argument("--bars",type=int,default=2400)
     p.add_argument("--slip",type=float,default=1.0,help="USD per BTC per fill")
     p.add_argument("--fee",type=float,default=0,help="USD per BTC round trip")
@@ -181,8 +183,8 @@ def main():
     a = p.parse_args()
     if not all(0<=v<math.inf for v in (a.slip,a.fee)) or not 289<=a.bars<=100000:
         p.error("Invalid costs or bar count")
-    if a.watch and (not a.mt5 or a.research):
-        p.error("--watch requires --mt5, without --research")
+    if a.watch and (not a.mt5 or a.research or a.walk_forward is not None):
+        p.error("--watch requires --mt5, without analysis flags")
     if a.sample:
         bars, src = fixture(a.bars), "SYNTHETIC"
     elif a.csv:
@@ -199,6 +201,9 @@ def main():
                fee_roundtrip=a.fee)
     if a.research:
         res["comparison"] = research(bars,a.slip,a.fee)
+    if a.walk_forward is not None:
+        from validation import validate
+        res["walk_forward"] = validate(bars,a.slip,a.fee,a.walk_forward)
     print(json.dumps(res,indent=2,allow_nan=False))
 
 
