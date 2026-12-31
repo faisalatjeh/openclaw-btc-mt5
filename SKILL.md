@@ -11,6 +11,10 @@ Gunakan Python 3.9+ melalui tool eksekusi lokal yang diizinkan. Pada Windows gun
 skill. Jika eksekusi tidak tersedia, tunjukkan perintah untuk pengguna dan nyatakan
 bahwa pengujian belum dijalankan. Jangan minta kredensial atau akses shell tambahan.
 
+## Pemeriksaan 0,06 lot di Windows
+
+Jika diminta memeriksa 0,06 lot pada terminal yang sudah login, gunakan `python "{baseDir}/lotcheck.py" --expect demo --symbol BTCUSD` atau --expect real sesuai jenis akun yang diminta. Sesuaikan simbol persis. Jangan mengganti akun. Laporkan jenis akun, mata uang, batas dan langkah lot, perkiraan margin dan flags. Pemeriksaan ini tidak mengaktifkan trading.
+
 ## Pilih satu sumber yang diminta
 
 - Uji paket, tanpa data akun: `python "{baseDir}/btc.py" --sample --research`.

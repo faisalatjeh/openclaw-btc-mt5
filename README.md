@@ -1,8 +1,21 @@
 # OpenClaw BTC MT5
 
-**v1.1.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v1.2.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
+
+## Windows dan Exness MT5 · 0,06 lot
+
+Pada komputer Windows dengan modul Python MetaTrader5, pilih terminal yang sudah login. Jalankan hanya baris yang sesuai dengan akun aktif. Gunakan nama simbol dari Market Watch, termasuk akhiran jika ada.
+
+```powershell
+python lotcheck.py --expect demo --symbol BTCUSD
+python lotcheck.py --expect real --symbol BTCUSD
+```
+
+Perintah membaca spesifikasi volume dan memperkirakan margin BUY serta SELL dalam mata uang akun. Akun yang tidak cocok menghentikan proses. Tidak ada pergantian akun atau pengiriman order. Margin bukan estimasi kerugian di SL. Hasil VOLUME_MARGIN_CHECK_ONLY tidak menjamin order akan diterima.
+
+EA BtcAdaptiveDemo memakai UseFixed006=true sebagai default. Volume tepat 0,06 lot atau lewati entry bila volume, margin atau anggaran risiko tidak memenuhi syarat. UseFixed006=false mengembalikan perhitungan lot dari anggaran risiko. AllowDemo tetap false saat awal. EA tetap khusus demo dan Strategy Tester, terpisah dari dewan OpenClaw. Akun real hanya didukung untuk pemeriksaan baca-saja. Simulasi Python tetap memakai satuan R.
 
 ## Mulai dari GitHub
 

@@ -1,8 +1,9 @@
 // Standalone M5 demo execution of the reference rules. No remote commands.
 #property strict
-#property version "1.00"
+#property version "1.20"
 #include <Trade/Trade.mqh>
 input bool AllowDemo=false;
+input bool UseFixed006=true;
 input double RiskPercent=0.10;
 input ulong Magic=77053129;
 CTrade trader;
@@ -134,6 +135,15 @@ void OnTick()
       double budget=AccountInfoDouble(ACCOUNT_EQUITY)*RiskPercent/100.0;
       double cap=MathMin(SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX),budget*minimum/(-loss));
       double volume=NormalizeDouble(MathFloor(cap/step)*step,8);
+      if(UseFixed006)
+      {
+         volume=0.06;
+         if(volume>SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX) ||
+            MathAbs(volume-MathRound(volume/step)*step)>1e-9) return;
+         double fixedLoss=0;
+         if(!OrderCalcProfit(action,_Symbol,volume,price,sl,fixedLoss) ||
+            fixedLoss>=0 || -fixedLoss>budget) return;
+      }
       if(volume<minimum || !OrderCalcMargin(action,_Symbol,volume,price,margin) ||
          margin<=0 || margin>AccountInfoDouble(ACCOUNT_MARGIN_FREE)*0.2) return;
       if(!permitted() || occupied(tick.time) || TimeCurrent()>=bar+60) return;
