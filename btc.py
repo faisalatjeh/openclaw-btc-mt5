@@ -178,6 +178,7 @@ def main():
     analysis.add_argument("--walk-forward", type=int, metavar="FOLDS")
     analysis.add_argument("--market", action="store_true",help="Closed multi-timeframe report")
     analysis.add_argument("--decision", action="store_true", help="Prepare or review a research case")
+    analysis.add_argument("--entry",action="store_true",help="Compare simulated Market, Limit and Stop")
     p.add_argument("--reviews",type=Path,help="Five reviewer reports in JSON")
     p.add_argument("--bars",type=int,default=2400)
     p.add_argument("--slip",type=float,default=1.0,help="USD per BTC per fill")
@@ -188,7 +189,7 @@ def main():
         p.error("Invalid costs or bar count")
     if a.reviews and not a.decision:
         p.error("--reviews requires --decision")
-    if a.watch and (not a.mt5 or a.decision or a.market or a.research or a.walk_forward is not None):
+    if a.watch and (not a.mt5 or a.entry or a.decision or a.market or a.research or a.walk_forward is not None):
         p.error("--watch requires --mt5, without analysis flags")
     if a.sample:
         bars, src = fixture(a.bars), "SYNTHETIC"
@@ -199,7 +200,7 @@ def main():
         if a.watch:
             return watch(a.mt5,a.slip,a.fee)
         bars, src = mt5_snapshot(a.mt5,a.bars)
-    if a.market or a.decision:
+    if a.market or a.decision or a.entry:
         import time
         now = int(time.time())
         bars = [b for b in bars if b.time+STEP <= now]
@@ -208,10 +209,13 @@ def main():
                gaps=sum(b.time-a.time!=STEP for a,b in zip(bars,bars[1:])),
                latest_closed_bar=signal(bars,len(bars)-1),slip_per_fill=a.slip,
                fee_roundtrip=a.fee)
-    if a.market or a.decision:
+    if a.market or a.decision or a.entry:
         from market import analyze
         cutoff = (now//STEP*STEP) if a.mt5 else bars[-1].time+STEP
         res["market"] = analyze(bars,cutoff)
+    if a.entry:
+        from entry import report
+        res["entry"] = report(bars,a.slip,a.fee)
     if a.decision:
         from decision import evaluate
         res["decision"] = evaluate(res,bars,a.reviews)

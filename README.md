@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.4.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.5.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,30 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Perbandingan entry BTCUSD
+
+Contoh permintaan **“Bandingkan Market, Limit dan Stop pada 10.000 candle sintetis. Jelaskan alasan WAIT.”**
+
+```powershell
+python btc.py --sample --entry --bars 10000
+python btc.py --csv data.csv --entry --slip 1 --fee 0
+python btc.py --mt5 BTCUSD --bars 30000 --entry --slip 1 --fee 0
+```
+
+Butuh minimal 2.000 candle M5 selesai. Sesuaikan biaya dengan broker. Modul ini membandingkan tiga simulasi independen pada breakout adaptif yang lolos keselarasan M5, M15, H1 dan H4. Ini eksperimen terpisah dari --decision, watch dan EA. Tidak ada order broker.
+
+Harga referensi adalah ask untuk BUY dan bid untuk SELL pada candle konfirmasi. D adalah jarak SL dinamis sesuai profil. TP memakai kelipatan D sesuai tabel profil. Semua level adalah perkiraan sebelum pembulatan broker.
+
+| Jenis | Pemicu simulasi | Masa berlaku |
+|---|---|---|
+| Market | Pembukaan bar berikut, toleransi terkecil dari 0,10 D atau setengah rentang rata-rata | Hanya saat pembukaan |
+| Limit | Retracement 0,35 D terhadap arah sinyal | 2, 4 atau 12 bar menurut profil scalp, intraday atau swing |
+| Stop | Kelanjutan 0,25 D searah sinyal | Sama dengan Limit |
+
+Zona pending berupa satu harga. Waktu start dan until dalam detik Unix UTC, batas akhir eksklusif. Batalkan sebelum fill bila spread terlalu besar atau pembukaan bid sudah bergerak berlawanan minimal 0,80 D dari bid acuan. Cek juga invalidasi pada penutupan bila pemicu belum tersentuh. Spread bar sebelumnya dipakai sebagai proksi. Gap melampaui toleransi Stop ditolak. Rasio imbalan terhadap risiko setelah biaya minimal 1,2. Limit diasumsikan terisi pada level tanpa slippage masuk. SL diprioritaskan pada bar ambigu. TP yang tersentuh di bar pemicu intrabar diabaikan karena urutan tick tidak diketahui.
+
+Setelah pemanasan, pisahkan sekitar 70% untuk training dan 30% untuk holdout. Candle terakhir hanya untuk kandidat baru. Tunggu ketiga skenario selesai sebelum membandingkan peluang berikutnya. Jika salah satu tidak selesai atau data terputus saat simulasi, ketiganya dikeluarkan dan dihitung sebagai excluded_pairs. Ini bisa membiaskan hasil. Kedaluwarsa, pembatalan dan penolakan RR bernilai nol dalam rata-rata R per peluang. R di sini adalah D sebelum biaya. Pilih per profil berdasarkan rata-rata positif tertinggi dengan minimal 20 fill training. Tinjauan mensyaratkan minimal 10 fill holdout dan net R positif untuk kandidat yang sama. Jika syarat gagal, hasil WAIT. Ambang ini bersifat eksperimen. Periode holdout dipakai sebagai filter sehingga perlu pengujian independen tambahan. Angka di sini tidak mengukur profit akun.
 
 ## Tinjauan keputusan bersama
 

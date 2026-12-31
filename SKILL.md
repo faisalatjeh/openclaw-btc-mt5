@@ -109,3 +109,16 @@ pemeriksaan aturan. Untuk permintaan eksplisit multi-agent, ikuti alur berikut.
    Bedakan tinjauan yang benar-benar dijalankan dari JSON yang disediakan.
    Jika waktu telah melewati penutupan candle M5 berikutnya, tandai laporan
    sebagai historis. Tidak ada izin eksekusi, termasuk ketika seluruh peran PASS.
+
+## Perbandingan entry v0.5.0
+
+Untuk simulasi Market, Limit dan Stop, gunakan --entry sebagai satu-satunya opsi
+analisis. Untuk uji sintetis jalankan `python "{baseDir}/btc.py" --sample --entry --bars 10000`.
+Gunakan --csv atau --mt5 hanya sesuai sumber yang diminta. Jangan ganti data
+broker yang tidak tersedia dengan sampel. Utamakan laporan entry.review dan
+reason. Jika WAIT, jangan memilih alternatif berdasarkan laba tertinggi sendiri.
+Bedakan sinyal M5, keselarasan market dan hasil simulasi. Laporkan per profil
+training dan holdout, jumlah kasus, fill, EXPIRED, CANCEL, RR_BLOCK, net_r,
+mean_r_per_case dan excluded_pairs. Jika alternatives tersedia, jelaskan zona,
+invalid_bid, until UTC eksklusif, SL, TP dan net_rr sebagai skenario hipotetis.
+Review ini terpisah dari chief. Jangan menempatkan order atau mengaktifkan EA.
