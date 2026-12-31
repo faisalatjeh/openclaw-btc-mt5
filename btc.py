@@ -174,6 +174,7 @@ def main():
     source.add_argument("--csv",type=Path)
     source.add_argument("--mt5",metavar="EXACT_SYMBOL")
     analysis = p.add_mutually_exclusive_group()
+    analysis.add_argument("--suite",action="store_true",help="Integrated paper report, journal and local dashboard")
     analysis.add_argument("--research",action="store_true")
     analysis.add_argument("--walk-forward", type=int, metavar="FOLDS")
     analysis.add_argument("--market", action="store_true",help="Closed multi-timeframe report")
@@ -191,6 +192,8 @@ def main():
     a = p.parse_args()
     if not all(0<=v<math.inf for v in (a.slip,a.fee)) or not 289<=a.bars<=100000:
         p.error("Invalid costs or bar count")
+    if a.suite:
+        a.audit=a.council=a.memory=a.management=a.entry=a.research=True
     if a.reviews and not (a.decision or a.council):
         p.error("--reviews requires --decision or --council")
     if a.watch and (not a.mt5 or a.audit or a.memory or a.management or a.entry or a.council or a.decision or a.market or a.research or a.walk_forward is not None):
@@ -214,6 +217,8 @@ def main():
         now = int(time.time())
         bars = [b for b in bars if b.time+STEP <= now]
     check(bars)
+    if a.suite and len(bars)<2000:
+        raise ValueError("Suite needs 2000+ completed M5 candles")
     res = dict(source=src,execution="LOCAL_SIMULATION_ONLY",count=len(bars),
                gaps=sum(b.time-a.time!=STEP for a,b in zip(bars,bars[1:])),
                latest_closed_bar=signal(bars,len(bars)-1),slip_per_fill=a.slip,
@@ -225,9 +230,6 @@ def main():
     if a.audit:
         from audit import report
         res["audit"] = report(bars,a.slip,a.fee,broker)
-    if a.memory:
-        from memory import record
-        res["memory"] = record(bars,src,a.slip,a.fee)
     if a.management:
         from management import report
         res["management"] = report(bars,a.slip,a.fee)
@@ -245,6 +247,12 @@ def main():
     if a.walk_forward is not None:
         from validation import validate
         res["walk_forward"] = validate(bars,a.slip,a.fee,a.walk_forward)
+    if a.memory:
+        from memory import record
+        res["memory"] = record(bars,src,a.slip,a.fee)
+    if a.suite:
+        from dashboard import publish
+        res["suite"]=publish(res)
     print(json.dumps(res,indent=2,allow_nan=False))
 
 

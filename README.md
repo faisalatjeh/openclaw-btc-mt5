@@ -1,8 +1,50 @@
 # OpenClaw BTC MT5
 
-**v0.9.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v1.0.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
+
+## Mulai dari GitHub
+
+Pada komputer OpenClaw dengan Git yang sudah masuk ke akun berakses repo ini, jalankan di PowerShell
+
+```powershell
+git clone https://github.com/faisalatjeh/openclaw-btc-mt5.git
+cd openclaw-btc-mt5
+python install.py --check
+python install.py
+python btc.py --sample --suite
+```
+
+Opsi --check menjalankan tes offline dan menampilkan ketersediaan dependensi. Periksa juga dua baris awal karena tes offline bisa lulus tanpa CLI atau MT5. Instalasi menjalankan tes lagi, memasang skill ke workspace aktif dan meminta informasi skill. Gunakan sesi baru setelah instalasi. Untuk riset di terminal Windows yang sudah login, sesuaikan simbol dan biaya. Contoh satu kali
+
+```powershell
+python btc.py --mt5 BTCUSD --bars 2400 --suite --slip 1 --fee 0
+```
+
+### Membaca laporan
+
+--suite memakai satu sumber minimal 2.000 candle M5 tertutup untuk analisis pasar, perbandingan strategi, audit termasuk uji biaya bila data layak, evaluasi entry dan exit, dewan tujuh peran dan jurnal. Masukan CSV juga didukung. Lihat suite.paper_side dan suite.flags. Audit HOLD, entry WAIT, snapshot MT5 kedaluwarsa atau keberatan dewan menghasilkan WAIT. Uji alternatif exit bersifat informatif. Tanpa --reviews semua hasil tetap WAIT. Untuk menguji delegasi setelah instalasi, minta OpenClaw **“Gunakan openclaw-btc-mt5 untuk simulasi terpadu tujuh peran pada sampel offline. Tampilkan hasil suite dan lokasi dashboard.”**
+
+Buka lokasi suite.dashboard dari JSON. Pada Windows dengan akun yang menjalankan Python, contoh untuk sampel
+
+```powershell
+Start-Process "$HOME\.openclaw-btc-mt5\dashboard-synthetic.html"
+```
+
+Dashboard berupa HTML lokal tanpa server. File dashboard-mt5.html, dashboard-historical_csv.html dan dashboard-synthetic.html masing-masing menyimpan hasil terakhir yang berhasil dibuat. Periksa waktu pembuatan dan sumber sebelum membaca. Jika proses gagal, file lama bisa masih ada. Muat ulang halaman setelah proses baru selesai. Jurnal berisi hingga sepuluh hasil terbaru pada tampilan, termasuk sumber lain. Riwayat lengkap tetap di SQLite. Perhatikan pertumbuhan berkas jika memakai jadwal rutin.
+
+### Jadwal opsional
+
+Dari folder sumber, pilih ID agen OpenClaw yang memiliki akses skill, Python dan MT5 pada komputer yang sama. Perintah pertama hanya menampilkan rancangan. Perintah kedua mendaftarkan satu pekerjaan setiap jam ke Gateway aktif.
+
+```powershell
+python deploy.py --agent main --symbol BTCUSD --council
+python deploy.py --agent main --symbol BTCUSD --council --apply
+openclaw automations list --all
+```
+
+Tanpa --council, agen utama hanya menjalankan analisis aturan. Dengan --council, enam sesi tambahan bisa memakai biaya model setiap jam. Gunakan --bars, --slip dan --fee untuk mengubah asumsi. Opsi --apply memerlukan CLI yang mendukung automations, memeriksa nama pekerjaan termasuk yang nonaktif dan menolak daftar yang belum lengkap. Jangan jalankan dua pendaftaran bersamaan. Jadwal memakai sesi terpisah tanpa pengiriman hasil otomatis. Hak akses sub-agen mengikuti konfigurasi host. Untuk menghentikan jadwal, gunakan `openclaw automations edit ID --disable` dengan ID dari daftar. Instalasi tidak membuat jadwal atau mengubah izin.
 
 ## Pasang skill
 

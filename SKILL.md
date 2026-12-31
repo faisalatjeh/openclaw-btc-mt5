@@ -1,6 +1,6 @@
 ---
 name: openclaw-btc-mt5
-description: Analisis BTCUSD Exness MT5, bandingkan profil scalping, intraday, swing dan adaptif, tinjauan multi-agent tujuh peran, audit holdout dan pantau simulasi lokal. Gunakan saat diminta riset BTC atau uji data broker.
+description: Simulasi terpadu --suite, dashboard dan analisis BTCUSD Exness MT5, bandingkan profil scalping, intraday, swing dan adaptif, tinjauan multi-agent tujuh peran, audit holdout dan pantau simulasi lokal. Gunakan saat diminta riset BTC atau uji data broker.
 user-invocable: true
 ---
 
@@ -22,6 +22,13 @@ bahwa pengujian belum dijalankan. Jangan minta kredensial atau akses shell tamba
 - Untuk permintaan pemantauan, jelaskan mode lokal `--watch` dalam README.md.
   Jalankan hanya atas permintaan eksplisit, satu proses per simbol. Jangan buat
   jadwal baru atau mulai proses persisten secara otomatis saat instalasi.
+
+## Simulasi terpadu v1.0.0
+
+Untuk laporan terpadu atau tugas terjadwal --suite, jalankan satu kali
+`python "{baseDir}/btc.py" --sample --suite` dengan sumber yang diminta menggantikan --sample. Gunakan biaya dan jumlah candle yang diminta. Minimal 2.000 candle tertutup. --suite mencakup audit, council, entry, management, research dan memory. Jangan tambahkan flag mode lain.
+Jika diminta tujuh peran, ikuti prosedur tinjauan tujuh peran di bawah, dengan --suite menggantikan --council pada kedua perintah. Gunakan council.snapshot. Pada RULES_ONLY tanpa permintaan delegasi jangan memanggil sub-agen. Bila ada kegagalan, laporkan STOP atau WAIT sesuai penyebab dan jangan sajikan dashboard lama sebagai hasil baru.
+Utamakan suite.paper_side, suite.flags, suite.generated_utc dan suite.dashboard. Jelaskan sumber, audit, biaya, hasil uji dan peran yang tidak menjawab. Jangan gunakan sinyal mentah sebagai keputusan akhir. Jangan mendaftarkan jadwal saat menjalankan laporan dan jangan mengirim laporan terjadwal ke saluran lain.
 
 ## Analisis hasil
 
