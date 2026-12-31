@@ -176,6 +176,7 @@ def main():
     analysis = p.add_mutually_exclusive_group()
     analysis.add_argument("--research",action="store_true")
     analysis.add_argument("--walk-forward", type=int, metavar="FOLDS")
+    analysis.add_argument("--market", action="store_true",help="Closed multi-timeframe report")
     p.add_argument("--bars",type=int,default=2400)
     p.add_argument("--slip",type=float,default=1.0,help="USD per BTC per fill")
     p.add_argument("--fee",type=float,default=0,help="USD per BTC round trip")
@@ -183,7 +184,7 @@ def main():
     a = p.parse_args()
     if not all(0<=v<math.inf for v in (a.slip,a.fee)) or not 289<=a.bars<=100000:
         p.error("Invalid costs or bar count")
-    if a.watch and (not a.mt5 or a.research or a.walk_forward is not None):
+    if a.watch and (not a.mt5 or a.market or a.research or a.walk_forward is not None):
         p.error("--watch requires --mt5, without analysis flags")
     if a.sample:
         bars, src = fixture(a.bars), "SYNTHETIC"
@@ -194,11 +195,19 @@ def main():
         if a.watch:
             return watch(a.mt5,a.slip,a.fee)
         bars, src = mt5_snapshot(a.mt5,a.bars)
+    if a.market:
+        import time
+        now = int(time.time())
+        bars = [b for b in bars if b.time+STEP <= now]
     check(bars)
     res = dict(source=src,execution="LOCAL_SIMULATION_ONLY",count=len(bars),
                gaps=sum(b.time-a.time!=STEP for a,b in zip(bars,bars[1:])),
                latest_closed_bar=signal(bars,len(bars)-1),slip_per_fill=a.slip,
                fee_roundtrip=a.fee)
+    if a.market:
+        from market import analyze
+        cutoff = now if a.mt5 else bars[-1].time+STEP
+        res["market"] = analyze(bars,cutoff)
     if a.research:
         res["comparison"] = research(bars,a.slip,a.fee)
     if a.walk_forward is not None:

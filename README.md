@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.2.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.3.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,30 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Analisis kondisi BTCUSD
+
+Ketik **“Gunakan openclaw-btc-mt5 untuk analisis pasar multi-timeframe dengan data sintetis.”** Untuk membaca data dari broker, minta snapshot MT5 dan sebutkan simbol yang terlihat pada Market Watch.
+
+```powershell
+python btc.py --sample --market
+python btc.py --csv data.csv --market
+python btc.py --mt5 BTCUSD --bars 2400 --market
+```
+
+Laporan ini berdiri sendiri. Jalankan terpisah dari --research, --walk-forward dan --watch. Tidak mengubah sinyal simulasi, EA, atau posisi. Untuk laporan lengkap gunakan sedikitnya 1.440 candle M5 berurutan. Agregasi mengikuti batas UTC sehingga bisa berbeda dari jam server broker. CSV dan sampel dinilai pada akhir data historis, MT5 pada waktu komputer. Setiap timeframe memakai 29 candle lengkap berurutan. Kekurangan data atau gap pada jendela yang diperlukan menghasilkan WAIT.
+
+| Kolom | Makna |
+|---|---|
+| end_utc | Waktu penutupan candle terakhir dalam detik Unix |
+| structure | Bandingkan ekstrem 10 candle terbaru dengan 10 sebelumnya. HH_HL berarti kedua ekstrem naik, LH_LL berarti keduanya turun |
+| efficiency | Perubahan bersih bertanda dibagi jarak tempuh harga penutupan selama 20 interval |
+| trend | BULLISH atau BEARISH jika struktur searah dengan efisiensi absolut minimal 0,30. Di bawah 0,20 diberi label SIDEWAYS, sisanya MIXED |
+| atr14 | Rata-rata sederhana true range 14 candle dalam satuan harga |
+| atr_ratio | ATR14 dibanding blok 14 sebelumnya. QUIET ≤ 0,7 dan EXPANDING ≥ 1,3. SHOCK jika rasio ≥ 2 atau true range terbaru melebihi tiga kali rata-rata 14 sebelumnya |
+| event | BREAK_UP atau BREAK_DOWN jika penutupan melewati ekstrem 20 candle sebelumnya. FALSE_UP atau FALSE_DOWN jika harga sempat melewati batas dan ditutup kembali di dalam kanal pada candle yang sama. BOTH_REJECTED jika kedua sisi disapu dan harga kembali ke kanal |
+
+**ALIGNED_FOR_REVIEW** mensyaratkan breakout M5, tren searah di keempat timeframe, tanpa penolakan searah breakout atau breakout berlawanan, tanpa SHOCK atau volatilitas tak terdefinisi, dan spread M5 positif maksimal 15% ATR14. **WAIT** menyertakan daftar alasan. Dua label ini mengukur keselarasan aturan eksperimen saja. Belum ada estimasi probabilitas atau bukti peningkatan performa. Bid dan spread candle historis tidak menjamin harga eksekusi.
 
 ## Validasi bergulir (walk-forward)
 

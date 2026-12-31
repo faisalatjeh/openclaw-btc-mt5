@@ -56,3 +56,18 @@ dengan adaptive dan tiga profil tetap untuk test dan stress. Jelaskan bila biaya
 ganda mengubah jumlah transaksi atau tanda net R. worst_window_dd_r hanya berlaku
 untuk satu periode terburuk. REVIEW dan RESEARCH_ONLY adalah hasil pemeriksaan
 riset, tanpa persetujuan eksekusi. Dilarang mengubah EA berdasarkan hasil ini.
+
+## Analisis kondisi pasar BTCUSD
+
+Untuk tren, struktur, volatilitas, breakout, false breakout atau analisis beberapa
+timeframe, gunakan sumber yang diminta dan opsi --market tanpa opsi analisis lain.
+Uji offline: `python "{baseDir}/btc.py" --sample --market`.
+Snapshot MT5 atas permintaan: `python "{baseDir}/btc.py" --mt5 BTCUSD --bars 2400 --market`.
+Gunakan nama simbol persis. Untuk CSV ganti --research dengan --market.
+
+Laporkan sumber dan jam UTC. Tampilkan M5, M15, H1 dan H4 dengan waktu penutupan,
+tren, struktur, volatilitas dan event. Sebutkan support dan resistance M5 serta
+market.quality.grade dan semua reasons dalam bahasa pengguna. Jika latest_closed_bar
+berbeda dengan quality, jelaskan sinyal strategi dan filter konteks secara terpisah.
+WAIT berarti tidak memenuhi kriteria tinjauan. ALIGNED_FOR_REVIEW bukan instruksi
+order. Jangan mengklaim hasil mengendalikan EA atau mengukur probabilitas profit.
