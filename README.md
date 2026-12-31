@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.7.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.8.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,24 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Audit data dan broker
+
+Pilih satu perintah dari folder proyek. Ganti BTCUSD sesuai nama persis di Market Watch. Biaya berikut hanya contoh dalam USD per BTC. Slippage berlaku per pengisian, komisi untuk satu putaran. Keduanya asumsi pengguna, bukan pengukuran broker.
+
+```powershell
+python btc.py --sample --audit
+python btc.py --csv data.csv --audit --slip 1 --fee 0
+python btc.py --mt5 BTCUSD --bars 30000 --audit --slip 1 --fee 0
+```
+
+Audit melaporkan jumlah candle M5 hilang, spread nol, median dan persentil 95 spread positif. Batas spread terakhir dan kuotasi adalah 15% rata-rata rentang 24 candle. Periksa jeda sesi broker bila ada candle hilang. Riwayat terputus, spread nol atau kurang dari 1.789 candle membatalkan simulasi biaya. Data tidak valid, koneksi gagal atau kuotasi kedaluwarsa menghentikan perintah dengan STOP.
+
+Untuk MT5, audit memeriksa akun demo hedging, mode transaksi simbol, kelengkapan riwayat, ukuran tick, kontrak dan volume, serta ruang stop scalping termasuk pembulatan. Tidak mencetak login. Laporan hanya berlaku saat data diambil. Audit tidak memastikan kecukupan margin, izin EA atau harga eksekusi.
+
+Strategi adaptive diuji pada tiga periode berurutan dengan metode --walk-forward. Skenario stress menggandakan spread, slippage dan komisi sehingga jumlah transaksi bisa berubah. Ambang internal tiap skenario adalah minimal 30 transaksi total, R bersih positif dan minimal dua periode positif. Periksa juga drawdown. Hasil simulasi candle dapat berbeda dari EA yang memakai tick dan batas harian.
+
+**HOLD** berarti ada catatan dalam flags. Sampel dan CSV selalu HOLD karena kondisi broker tidak diperiksa. **DEMO_REVIEW_ONLY** hanya berarti layak ditinjau untuk uji demo. Audit tidak memasang atau mengaktifkan EA dan tidak mengunci EA yang berjalan terpisah.
 
 ## Jurnal dan evaluasi strategi
 

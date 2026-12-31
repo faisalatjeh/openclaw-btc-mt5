@@ -180,6 +180,7 @@ def main():
     analysis.add_argument("--decision", action="store_true", help="Prepare or review a research case")
     analysis.add_argument("--entry",action="store_true",help="Compare simulated Market, Limit and Stop")
     analysis.add_argument("--management",action="store_true",help="Compare simulated position exits")
+    analysis.add_argument("--audit",action="store_true",help="Check data, costs and demo compatibility")
     analysis.add_argument("--memory",action="store_true",help="Journal a simulation and retest one exit hypothesis")
     p.add_argument("--reviews",type=Path,help="Five reviewer reports in JSON")
     p.add_argument("--bars",type=int,default=2400)
@@ -191,8 +192,9 @@ def main():
         p.error("Invalid costs or bar count")
     if a.reviews and not a.decision:
         p.error("--reviews requires --decision")
-    if a.watch and (not a.mt5 or a.memory or a.management or a.entry or a.decision or a.market or a.research or a.walk_forward is not None):
+    if a.watch and (not a.mt5 or a.audit or a.memory or a.management or a.entry or a.decision or a.market or a.research or a.walk_forward is not None):
         p.error("--watch requires --mt5, without analysis flags")
+    broker = None
     if a.sample:
         bars, src = fixture(a.bars), "SYNTHETIC"
     elif a.csv:
@@ -201,8 +203,12 @@ def main():
         from feed import mt5_snapshot, watch
         if a.watch:
             return watch(a.mt5,a.slip,a.fee)
-        bars, src = mt5_snapshot(a.mt5,a.bars)
-    if a.memory or a.management or a.market or a.decision or a.entry:
+        if a.audit:
+            from audit import snapshot
+            bars, src, broker = snapshot(a.mt5,a.bars)
+        else:
+            bars, src = mt5_snapshot(a.mt5,a.bars)
+    if a.audit or a.memory or a.management or a.market or a.decision or a.entry:
         import time
         now = int(time.time())
         bars = [b for b in bars if b.time+STEP <= now]
@@ -215,6 +221,9 @@ def main():
         from market import analyze
         cutoff = (now//STEP*STEP) if a.mt5 else bars[-1].time+STEP
         res["market"] = analyze(bars,cutoff)
+    if a.audit:
+        from audit import report
+        res["audit"] = report(bars,a.slip,a.fee,broker)
     if a.memory:
         from memory import record
         res["memory"] = record(bars,src,a.slip,a.fee)

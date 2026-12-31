@@ -139,3 +139,8 @@ untuk penelitian. Jangan mengubah posisi, EA atau parameter akun.
 
 Jika diminta mencatat simulasi, jalankan `python "{baseDir}/btc.py" --sample --memory` untuk contoh atau ganti --sample dengan sumber CSV atau MT5 yang diminta beserta biaya. Jelaskan penyimpanan lokal di ~/.openclaw-btc-mt5/research.sqlite. Untuk membaca riwayat gunakan `python "{baseDir}/memory.py"` atau tambahkan --run dengan ID 64 karakter heksadesimal dari laporan.
 Laporkan sumber, flags, cached, jumlah kasus tiap periode, diagnosis, usulan dan hasil retest termasuk drawdown. Bedakan pola kerugian dari penyebab. REVIEW_ONLY hanya untuk peninjauan. Jangan mengubah EA, parameter aktif atau mengirim order berdasarkan jurnal.
+
+## Audit broker v0.8.0
+
+Untuk audit sebelum uji demo, jalankan `python "{baseDir}/btc.py" --mt5 BTCUSD --bars 30000 --audit` dengan simbol tepat dan biaya yang diberikan. Jelaskan asumsi default --slip 1 --fee 0 bila tidak diubah. Untuk uji offline gunakan --sample atau --csv sebagai pengganti --mt5 BTCUSD. Jangan mengganti kegagalan broker dengan hasil sampel.
+Laporkan sumber, status, flags, kelengkapan candle, spread, biaya dan hasil adaptive normal serta stress. STOP berarti audit gagal. HOLD dan DEMO_REVIEW_ONLY tidak memberi izin eksekusi. Jangan mengubah pengaturan terminal.
