@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v0.8.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v0.9.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -29,6 +29,28 @@ python btc.py --sample --research
 ```
 
 Di macOS/Linux gunakan `python3`. Uji sampel harus mencetak SYNTHETIC, LOCAL_SIMULATION_ONLY dan empat profil dalam comparison.holdout. Angka sintetis tidak mengukur profitabilitas. OpenClaw menginterpretasikan laporan. Logika sinyal dapat direproduksi tanpa memanggil LLM. Peran tambahan bersifat opsional jika host mendukung sub-agen. Tidak ada pelatihan model, deployment otomatis atau perubahan kebijakan agen.
+
+## Tujuh peran untuk keputusan simulasi
+
+Contoh permintaan di OpenClaw **“Gunakan openclaw-btc-mt5 untuk tinjauan tujuh peran pada sampel offline. Tampilkan keberatan setiap agen dan keputusan chief.”**
+
+Chief mengoordinasikan enam sesi terpisah bila OpenClaw mengizinkan delegasi. Setiap penilai menerima satu bagian bukti dari snapshot yang sama. Struktur, likuiditas berdasarkan pergerakan harga, tren dan volatilitas memakai M5 sampai H4. Risk menilai biaya dan uji historis adaptive. Execution menilai batas spread dan, untuk MT5, kondisi kontrak serta akun demo hedging. Semua peran memakai sumber harga yang sama sehingga pendapatnya bisa berkorelasi.
+
+```powershell
+python btc.py --sample --council
+python btc.py --csv data.csv --council --reviews reviews.json
+python btc.py --mt5 BTCUSD --bars 30000 --council
+```
+
+Python menyiapkan bukti dan memeriksa keputusan. Tanpa ulasan hasilnya RULES_ONLY dan WAIT. Untuk CSV, jalankan dahulu tanpa --reviews. Format ulasan berupa array JSON UTF-8 maksimal 32 KiB, satu objek per peran structure, liquidity, trend, volatility, risk dan execution. Contoh satu objek
+
+```json
+{"snapshot":"SALIN_council.snapshot","role":"trend","verdict":"UNCERTAIN","evidence":"M5 naik, H1 mendatar","critique":"Belum ada keselarasan arah"}
+```
+
+Gunakan PASS, UNCERTAIN atau VETO, dengan evidence dan critique masing-masing 1–500 karakter. Python memeriksa format dan kecocokan snapshot. Asal dan independensi ulasan tidak dapat dibuktikan dari JSON. Ulangi dengan sumber, candle dan biaya yang sama. Pada MT5 batas kuotasi diperiksa ulang. Jika validasi gagal, hentikan evaluasi dan abaikan ulasan lama.
+
+Hanya enam PASS dengan seluruh pemeriksaan lolos yang dapat menghasilkan BUY atau SELL di council.chief.paper_side. Sampel selalu WAIT. Data CSV hanya menghasilkan penilaian historis. Diperlukan minimal 1.790 candle untuk uji adaptive tiga periode tanpa candle kandidat. Ambang biaya mengikuti audit. Statistik ini belum mengukur kinerja gabungan agen. Tidak ada pengiriman order atau perubahan EA.
 
 ## Audit data dan broker
 
@@ -115,9 +137,9 @@ Zona pending berupa satu harga. Waktu start dan until dalam detik Unix UTC, bata
 
 Setelah pemanasan, pisahkan sekitar 70% untuk training dan 30% untuk holdout. Candle terakhir hanya untuk kandidat baru. Tunggu ketiga skenario selesai sebelum membandingkan peluang berikutnya. Jika salah satu tidak selesai atau data terputus saat simulasi, ketiganya dikeluarkan dan dihitung sebagai excluded_pairs. Ini bisa membiaskan hasil. Kedaluwarsa, pembatalan dan penolakan RR bernilai nol dalam rata-rata R per peluang. R di sini adalah D sebelum biaya. Pilih per profil berdasarkan rata-rata positif tertinggi dengan minimal 20 fill training. Tinjauan mensyaratkan minimal 10 fill holdout dan net R positif untuk kandidat yang sama. Jika syarat gagal, hasil WAIT. Ambang ini bersifat eksperimen. Periode holdout dipakai sebagai filter sehingga perlu pengujian independen tambahan. Angka di sini tidak mengukur profit akun.
 
-## Tinjauan keputusan bersama
+## Tinjauan enam peran versi lama
 
-Contoh permintaan di OpenClaw setelah instalasi **“Gunakan openclaw-btc-mt5 untuk tinjauan multi-agent pada sampel offline. Laporkan keberatan setiap penilai dan keputusan akhir.”**
+Contoh permintaan di OpenClaw setelah instalasi **“Gunakan openclaw-btc-mt5 untuk tinjauan enam peran versi lama pada sampel offline. Laporkan keberatan setiap penilai dan keputusan akhir.”**
 
 Agen utama (chief) mengoordinasikan lima penilai independen bila host mengizinkan delegasi. Technical menilai struktur, bull dan bear menguji argumen berlawanan, quant memeriksa hasil historis, risk memeriksa data dan biaya. Semua menilai kandidat yang sama. Peran ini tidak memerlukan lima penyedia model berbeda. Python sendiri hanya menghitung bukti dan menerapkan aturan keputusan. Untuk melihat paket bukti tanpa menjalankan agen gunakan
 

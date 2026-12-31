@@ -37,6 +37,24 @@ def snapshot(symbol, n):
         api.shutdown()
 
 
+def broker_flags(bars,broker,avg):
+    flags=[]
+    limit=.15*avg
+    if not broker:
+        flags.append("offline_no_broker")
+    else:
+        for field in ("demo","hedging","full_trade_mode"):
+            if not broker[field]:
+                flags.append("requires_"+field)
+        if len(bars)<broker["requested"]:
+            flags.append("partial_history")
+        if broker["spread"]>limit:
+            flags.append("quote_spread_high")
+        if broker["stop_gap"]+broker["spread"]+broker["tick_size"]/2>=1.3*avg:
+            flags.append("scalp_stop_clearance")
+    return flags
+
+
 def report(bars,slip,fee,broker=None):
     check(bars)
     flags=[]
@@ -51,18 +69,7 @@ def report(bars,slip,fee,broker=None):
     limit=.15*avg
     if bars[-1].spread>limit:
         flags.append("last_spread_high")
-    if not broker:
-        flags.append("offline_no_broker")
-    else:
-        for field in ("demo","hedging","full_trade_mode"):
-            if not broker[field]:
-                flags.append("requires_"+field)
-        if len(bars)<broker["requested"]:
-            flags.append("partial_history")
-        if broker["spread"]>limit:
-            flags.append("quote_spread_high")
-        if broker["stop_gap"]+broker["spread"]+broker["tick_size"]/2>=1.3*avg:
-            flags.append("scalp_stop_clearance")
+    flags.extend(broker_flags(bars,broker,avg))
     scenarios=None
     if len(bars)<WARMUP+1500:
         flags.append("short_history")

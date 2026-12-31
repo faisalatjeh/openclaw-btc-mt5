@@ -55,7 +55,7 @@ def load_reviews(path):
     return json.loads(raw)
 
 
-def arbitrate(packet, reviews):
+def arbitrate(packet, reviews, roles=ROLES):
     """Reviews may veto the research case but cannot bypass any hard gate."""
     facts = packet["facts"]
     signal = packet["signal"]
@@ -77,7 +77,7 @@ def arbitrate(packet, reviews):
         if not isinstance(r,dict) or set(r)!={"snapshot","role","verdict","evidence","critique"}:
             raise ValueError("Bad review schema")
         role = r["role"]
-        if role not in ROLES or role in seen:
+        if role not in roles or role in seen:
             raise ValueError("Unknown or duplicate reviewer role")
         if r["snapshot"]!=packet["snapshot"]:
             raise ValueError("Different snapshot. Repeat review with identical inputs.")
@@ -89,7 +89,7 @@ def arbitrate(packet, reviews):
         seen[role] = r["verdict"]
         if r["verdict"]!="PASS":
             blocks.append(role+"."+r["verdict"])
-    missing = [k for k in ROLES if k not in seen]
+    missing = [k for k in roles if k not in seen]
     if missing:
         blocks.append("incomplete_reviews")
     if packet["source"]=="SYNTHETIC":

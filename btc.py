@@ -177,12 +177,13 @@ def main():
     analysis.add_argument("--research",action="store_true")
     analysis.add_argument("--walk-forward", type=int, metavar="FOLDS")
     analysis.add_argument("--market", action="store_true",help="Closed multi-timeframe report")
+    analysis.add_argument("--council",action="store_true",help="Six specialist reviews and a chief for paper research")
     analysis.add_argument("--decision", action="store_true", help="Prepare or review a research case")
     analysis.add_argument("--entry",action="store_true",help="Compare simulated Market, Limit and Stop")
     analysis.add_argument("--management",action="store_true",help="Compare simulated position exits")
     analysis.add_argument("--audit",action="store_true",help="Check data, costs and demo compatibility")
     analysis.add_argument("--memory",action="store_true",help="Journal a simulation and retest one exit hypothesis")
-    p.add_argument("--reviews",type=Path,help="Five reviewer reports in JSON")
+    p.add_argument("--reviews",type=Path,help="Reviewer reports in JSON")
     p.add_argument("--bars",type=int,default=2400)
     p.add_argument("--slip",type=float,default=1.0,help="USD per BTC per fill")
     p.add_argument("--fee",type=float,default=0,help="USD per BTC round trip")
@@ -190,9 +191,9 @@ def main():
     a = p.parse_args()
     if not all(0<=v<math.inf for v in (a.slip,a.fee)) or not 289<=a.bars<=100000:
         p.error("Invalid costs or bar count")
-    if a.reviews and not a.decision:
-        p.error("--reviews requires --decision")
-    if a.watch and (not a.mt5 or a.audit or a.memory or a.management or a.entry or a.decision or a.market or a.research or a.walk_forward is not None):
+    if a.reviews and not (a.decision or a.council):
+        p.error("--reviews requires --decision or --council")
+    if a.watch and (not a.mt5 or a.audit or a.memory or a.management or a.entry or a.council or a.decision or a.market or a.research or a.walk_forward is not None):
         p.error("--watch requires --mt5, without analysis flags")
     broker = None
     if a.sample:
@@ -203,12 +204,12 @@ def main():
         from feed import mt5_snapshot, watch
         if a.watch:
             return watch(a.mt5,a.slip,a.fee)
-        if a.audit:
+        if a.audit or a.council:
             from audit import snapshot
             bars, src, broker = snapshot(a.mt5,a.bars)
         else:
             bars, src = mt5_snapshot(a.mt5,a.bars)
-    if a.audit or a.memory or a.management or a.market or a.decision or a.entry:
+    if a.audit or a.memory or a.management or a.market or a.council or a.decision or a.entry:
         import time
         now = int(time.time())
         bars = [b for b in bars if b.time+STEP <= now]
@@ -217,7 +218,7 @@ def main():
                gaps=sum(b.time-a.time!=STEP for a,b in zip(bars,bars[1:])),
                latest_closed_bar=signal(bars,len(bars)-1),slip_per_fill=a.slip,
                fee_roundtrip=a.fee)
-    if a.market or a.decision or a.entry:
+    if a.market or a.council or a.decision or a.entry:
         from market import analyze
         cutoff = (now//STEP*STEP) if a.mt5 else bars[-1].time+STEP
         res["market"] = analyze(bars,cutoff)
@@ -233,6 +234,9 @@ def main():
     if a.entry:
         from entry import report
         res["entry"] = report(bars,a.slip,a.fee)
+    if a.council:
+        from council import evaluate
+        res["council"] = evaluate(res,bars,a.reviews,broker)
     if a.decision:
         from decision import evaluate
         res["decision"] = evaluate(res,bars,a.reviews)
