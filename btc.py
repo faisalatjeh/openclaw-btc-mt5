@@ -188,10 +188,13 @@ def main():
     p.add_argument("--bars",type=int,default=2400)
     p.add_argument("--slip",type=float,default=1.0,help="USD per BTC per fill")
     p.add_argument("--fee",type=float,default=0,help="USD per BTC round trip")
+    p.add_argument("--forward",action="store_true",help="Update delayed local M5 paper orders with --mt5 --suite")
     p.add_argument("--watch",action="store_true",help="Run local paper simulation on MT5 quotes")
     a = p.parse_args()
     if not all(0<=v<math.inf for v in (a.slip,a.fee)) or not 289<=a.bars<=100000:
         p.error("Invalid costs or bar count")
+    if a.forward and not (a.suite and a.mt5):
+        p.error("--forward requires --mt5 and --suite")
     if a.suite:
         a.audit=a.council=a.memory=a.management=a.entry=a.research=True
     if a.reviews and not (a.decision or a.council):
@@ -250,6 +253,9 @@ def main():
     if a.memory:
         from memory import record
         res["memory"] = record(bars,src,a.slip,a.fee)
+    if a.forward:
+        from forward import update
+        res["forward"]=update(res,bars)
     if a.suite:
         from dashboard import publish
         res["suite"]=publish(res)

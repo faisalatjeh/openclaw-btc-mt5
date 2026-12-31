@@ -1,6 +1,6 @@
 # OpenClaw BTC MT5
 
-**v1.0.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
+**v1.1.0 · BTCUSD Exness · Riset, simulasi dan EA demo opsional**
 
 Skill OpenClaw membandingkan tiga horizon breakout BTCUSD dan satu pemilih adaptif. Python membaca harga dan menyimulasikan transaksi secara lokal. File MQL5 terpisah menjalankan aturan referensi pada Strategy Tester atau akun demo yang memenuhi syarat. Instalasi tidak mengaktifkan trading, mengirim order, atau meminta kata sandi.
 
@@ -45,6 +45,26 @@ openclaw automations list --all
 ```
 
 Tanpa --council, agen utama hanya menjalankan analisis aturan. Dengan --council, enam sesi tambahan bisa memakai biaya model setiap jam. Gunakan --bars, --slip dan --fee untuk mengubah asumsi. Opsi --apply memerlukan CLI yang mendukung automations, memeriksa nama pekerjaan termasuk yang nonaktif dan menolak daftar yang belum lengkap. Jangan jalankan dua pendaftaran bersamaan. Jadwal memakai sesi terpisah tanpa pengiriman hasil otomatis. Hak akses sub-agen mengikuti konfigurasi host. Untuk menghentikan jadwal, gunakan `openclaw automations edit ID --disable` dengan ID dari daftar. Instalasi tidak membuat jadwal atau mengubah izin.
+
+## Simulasi posisi berkelanjutan v1.1.0
+
+Gunakan opsi --forward bersama --mt5 dan --suite. Contoh permintaan setelah memasang versi ini pada host MT5
+
+> Gunakan openclaw-btc-mt5 untuk simulasi tujuh peran BTCUSD dengan --suite --forward dan 2400 candle MT5. Laporkan tindakan, posisi dan hasil bersih. Jangan kirim order.
+
+Untuk meninjau rancangan jadwal per jam, jalankan perintah berikut. Tambahkan --apply hanya untuk mendaftarkan pekerjaan baru. Jika jadwal lama dengan nama yang sama sudah ada, skrip menolak duplikat. Jadwal lama tidak otomatis mendapat fitur ini.
+
+```powershell
+python deploy.py --agent main --symbol BTCUSD --council --forward
+```
+
+Untuk memperbarui posisi lama secara lokal tanpa mengusulkan entry baru, jalankan `python btc.py --mt5 BTCUSD --suite --forward` tanpa ulasan. Hanya data MT5 yang diterima. Tidak ada API pengiriman order. Database terpisah dari --watch dan EA.
+
+- Enam PASS, keputusan chief searah sinyal, audit demo lolos dan pilihan entry tervalidasi diperlukan untuk membuat rencana. Rencana MARKET, LIMIT atau STOP mulai pada pembukaan M5 berikutnya setelah persetujuan, dengan level dan biaya dibekukan. Penundaan ini dapat menghasilkan fill berbeda dari pengujian historis.
+- Satu rencana atau posisi per nama simbol pada profil pengguna lokal. Server dan akun berbeda dengan simbol sama berbagi buku simulasi. Gunakan profil sistem terpisah untuk eksperimen berbeda. Persetujuan berulang dalam satu candle tidak menggandakan rencana.
+- Setiap pemanggilan memproses candle tertutup sejak rencana berlaku. Jika dijadwalkan per jam, posisi dan dashboard dapat tertinggal satu jam atau lebih. Spread memakai candle sebelumnya. SL diprioritaskan saat SL dan TP tersentuh bersama. Posisi dapat ditutup oleh SL, TP atau batas waktu. WAIT tidak membatalkan rencana lama. Batas rugi bersih harian −2R per simbol menghentikan rencana baru sampai hari UTC berikutnya. R dihitung dari jarak level rencana ke SL awal.
+- Lihat forward.action untuk tindakan baru, forward.active untuk PENDING atau OPEN, forward.last untuk hasil terakhir dan forward.net_r untuk total posisi tertutup. suite.paper_side menunjukkan penilaian terbaru saja. Periksa waktu laporan. Pada riwayat hilang atau direvisi, pemrosesan posisi terkait dapat berhenti. Pulihkan data yang sama dan muat lebih banyak candle jika diperlukan.
+- Buku dan riwayat disimpan di ~/.openclaw-btc-mt5/forward.sqlite. Tidak ada proses pemantauan di antara pemanggilan. Tanpa jadwal atau pemanggilan berikutnya posisi simulasi tidak diperbarui.
 
 ## Pasang skill
 

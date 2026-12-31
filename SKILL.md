@@ -23,12 +23,17 @@ bahwa pengujian belum dijalankan. Jangan minta kredensial atau akses shell tamba
   Jalankan hanya atas permintaan eksplisit, satu proses per simbol. Jangan buat
   jadwal baru atau mulai proses persisten secara otomatis saat instalasi.
 
-## Simulasi terpadu v1.0.0
+## Simulasi terpadu v1.1.0
 
 Untuk laporan terpadu atau tugas terjadwal --suite, jalankan satu kali
 `python "{baseDir}/btc.py" --sample --suite` dengan sumber yang diminta menggantikan --sample. Gunakan biaya dan jumlah candle yang diminta. Minimal 2.000 candle tertutup. --suite mencakup audit, council, entry, management, research dan memory. Jangan tambahkan flag mode lain.
 Jika diminta tujuh peran, ikuti prosedur tinjauan tujuh peran di bawah, dengan --suite menggantikan --council pada kedua perintah. Gunakan council.snapshot. Pada RULES_ONLY tanpa permintaan delegasi jangan memanggil sub-agen. Bila ada kegagalan, laporkan STOP atau WAIT sesuai penyebab dan jangan sajikan dashboard lama sebagai hasil baru.
 Utamakan suite.paper_side, suite.flags, suite.generated_utc dan suite.dashboard. Jelaskan sumber, audit, biaya, hasil uji dan peran yang tidak menjawab. Jangan gunakan sinyal mentah sebagai keputusan akhir. Jangan mendaftarkan jadwal saat menjalankan laporan dan jangan mengirim laporan terjadwal ke saluran lain.
+
+## Posisi simulasi berkelanjutan
+
+Untuk permintaan --forward, gunakan --mt5 dan --suite dengan --forward pada pengambilan bukti dan pemeriksaan ulang --reviews. Pertahankan simbol, biaya dan jumlah candle. Tanpa ulasan hanya perbarui posisi lama. Jangan menambahkan --watch. Jika MT5 tidak tersedia, laporkan STOP. Jangan menggantinya dengan CSV atau sampel.
+Laporkan forward.action, forward.active, forward.last dan forward.net_r terpisah dari suite.paper_side. QUEUED berarti rencana simulasi menunggu candle berikutnya. WAIT tidak menutup posisi. Posisi dihitung dari candle tertutup saat proses berjalan. Jelaskan bahwa tidak ada order broker dan data dashboard bisa tertinggal. Jangan mengaktifkan jadwal saat memproses posisi.
 
 ## Analisis hasil
 

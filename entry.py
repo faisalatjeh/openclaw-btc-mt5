@@ -36,7 +36,7 @@ def rr(p, price):
     return (d*(p["tp"]-price)-costs)/loss if loss>0 else -1
 
 
-def simulate(p, bars, i, end):
+def simulate(p, bars, i, end, detail=None):
     d,k = p["direction"],p["kind"]
     if min(p["sl"],p["tp"])<=0 or p["net_rr"]<MIN_RR:
         return "RR_BLOCK",0,i
@@ -74,6 +74,8 @@ def simulate(p, bars, i, end):
                 return "RR_BLOCK",0,j
             fill = price+(0 if k=="LIMIT" else d*p["slip"])
             pos = dict(p,expires=b.time+p["hold"]*STEP)
+            if detail is not None:
+                detail.update(opened=b.time,fill=fill,expires=pos["expires"])
         add = spread if d==-1 else 0
         hit = exit_at(pos,b.low+add,b.high+add,b.open+add,b.close+add,b.time+STEP)
         # An intrabar trigger cannot claim a favorable earlier touch.
@@ -83,6 +85,8 @@ def simulate(p, bars, i, end):
             reason,q = hit
             if intrabar and reason=="SL":
                 q = p["sl"]
+            if detail is not None:
+                detail.update(exit_quote=q,exit_bar=b.time)
             pnl = (q-fill)*d-p["slip"]-p["fee"]
             return reason,pnl/abs(p["level"]-p["sl"]),j
     return "INCOMPLETE",0,end-1

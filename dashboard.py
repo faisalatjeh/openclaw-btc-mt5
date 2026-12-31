@@ -27,7 +27,7 @@ def publish(res,db=DB):
     side="WAIT" if flags else chief["paper_side"]
     kind="mt5" if res["source"].startswith("MT5_HISTORY_") else res["source"].lower()
     target=db.parent/("dashboard-"+kind+".html")
-    result=dict(version="1.0.0",dashboard=str(target),paper_side=side,flags=flags,
+    result=dict(version="1.1.0",dashboard=str(target),paper_side=side,flags=flags,
                 execution_allowed=False,generated_utc=now.isoformat())
     def table(headers,rows):
         head="".join("<th>"+safe(h)+"</th>" for h in headers)
@@ -40,6 +40,17 @@ def publish(res,db=DB):
     journal=table(["Sumber","Akhir data","Kasus evaluasi","Uji ulang","ID singkat"],
         [(r["meta"]["source"],utc(r["meta"]["end"]),r["holdout_cases"],r["retest"]["status"],r["id"][:12])
          for r in recall(path=db)])
+    paper=""
+    if "forward" in res:
+        fwd=res["forward"]
+        active=fwd["active"] or {}
+        plan=active.get("plan",{})
+        last=fwd["last"] or {}
+        paper="<h2>Posisi simulasi M5</h2>"+table(
+            ["Proses","Posisi","Arah","Jenis","Harga isi","SL","TP"],
+            [(fwd["action"],active.get("status","FLAT"),active.get("side","—"),
+              plan.get("kind","—"),active.get("fill","—"),plan.get("sl","—"),plan.get("tp","—"))])
+        paper+=f"<p>Selesai {fwd['closed']} · Hasil bersih {fwd['net_r']:.3f}R · Terakhir {safe(last.get('status','—'))}</p>"
     doc=f"""<!doctype html><html lang="id"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BTCUSD · Simulasi</title><style>
@@ -48,11 +59,12 @@ small,th{{color:#8edbcd}}h1{{font-size:2.3rem;margin:8px 0}}h2{{margin:2em 0 .4e
 div{{overflow:auto}}table{{width:100%;border-collapse:collapse;background:#132337}}
 td,th{{text-align:left;border-bottom:1px solid #344459;padding:10px}}p{{overflow-wrap:anywhere}}
 strong{{color:#f9c36d}}</style>
-<small>OPENCLAW / BTCUSD · SIMULASI · v1.0.0</small>
+<small>OPENCLAW / BTCUSD · SIMULASI · v1.1.0</small>
 <h1>{safe(side)} · {safe(audit['status'])}</h1>
 <p>{safe(res['source'])} · {res['count']} candle M5 · Akhir data {utc(end)}<br>
 Dibuat {utc(now.timestamp())} · Laporan statis, tanpa eksekusi order.</p>
 <strong>{safe(', '.join(flags) or 'Hanya untuk evaluasi simulasi')}</strong>
+{paper}
 <h2>Biaya dan hasil adaptive</h2>
 <p>Spread median {audit['median_spread']} · P95 {audit['p95_spread']} · Slippage per pengisian {res['slip_per_fill']} · Komisi pulang pergi {res['fee_roundtrip']} USD/BTC</p>
 {performance if stats else 'Data tidak memenuhi syarat uji biaya.'}
